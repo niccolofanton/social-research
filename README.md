@@ -9,6 +9,7 @@ concise, sourced synthesis: TL;DR, techniques, gotchas, resources, people/commun
 - **Small scale, human pace:** ~6 results pages and ~10 threads per platform per request, one tab, waits between pages.
 - **Stops on friction:** CAPTCHAs, rate limits and login walls are reported, never bypassed.
 - **Tested extractors (Nov 2026):** X search, old.reddit.com feeds, search, subreddit search and threads, plus a Google `site:reddit.com` complement. Claude's built-in WebSearch can't see Reddit.
+- **Tidy:** it works only in its own Chrome tab group ("Playwright · <client>") and closes every tab in it when done.
 - **One channel among others:** it's meant to run alongside normal web research, not replace it.
 
 ## Requirements

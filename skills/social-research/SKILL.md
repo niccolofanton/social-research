@@ -36,7 +36,7 @@ reddit.com — for Reddit use the Google complement in §3.
 ## Setup (once per session)
 
 Load the tools in one call:
-`ToolSearch select:mcp__playwright__browser_navigate,mcp__playwright__browser_evaluate,mcp__playwright__browser_wait_for,mcp__playwright__browser_snapshot,mcp__playwright__browser_tabs,mcp__playwright__browser_close`
+`ToolSearch select:mcp__playwright__browser_navigate,mcp__playwright__browser_evaluate,mcp__playwright__browser_wait_for,mcp__playwright__browser_snapshot,mcp__playwright__browser_tabs`
 
 - The server runs with `--extension` and `PLAYWRIGHT_MCP_EXTENSION_TOKEN` in its `env`
   (Claude Code MCP config), which skips the extension's approval dialog.
@@ -46,10 +46,15 @@ Load the tools in one call:
 - **Token cost.** Navigation responses are short; the page snapshot is written to
   `.playwright-mcp/page-<timestamp>.yml` in the working directory. Never read those files (use the
   extractors). If the run happened inside a repo, mention the folder to the user at the end.
-- Playwright only sees tabs in its own tab group, never the user's other tabs. `browser_tabs`
-  `action: "list"` → if empty, `browser_navigate` opens one. Work in **one tab** and close it only
-  at the end (`browser_close`): closing the last controlled tab drops the connection, and the
-  reconnect brings Chrome to the front again.
+- **Tab group, always.** Work only in tabs Playwright opens itself: the extension puts them in its
+  own Chrome tab group ("Playwright · <client>"), separate from the user's tabs. Never touch,
+  select or drag the user's tabs, and never ask for one to be shared. `browser_tabs`
+  `action: "list"` → if empty, `browser_navigate` opens one. Work in **one tab** during the run.
+- **Close the group when done — always**, also after errors or an early stop: `browser_tabs`
+  `action: "list"`, then `action: "close"` with each `index`, highest first, until the list is empty
+  (this includes the extension's "Welcome"/connect tab). Disconnecting only *ungroups* the tabs and
+  leaves them open in the user's Chrome. Don't close the last tab mid-run: that drops the
+  connection, and the reconnect brings Chrome to the front again (unless background mode is on).
 - **Keep Chrome in the background.** Never use `browser_tabs` `action: "select"` (it sends
   `bringToFront`). Chrome jumps to the front once per connection unless the server runs with
   `--background` / `PLAYWRIGHT_MCP_BACKGROUND=1`; if the user complains about it, suggest that.
@@ -76,6 +81,11 @@ From the request, derive 2–4 query variants: exact product/feature names, vers
 common abbreviations, known handles and relevant subreddits. Search both platforms unless the
 user named one (X = fast news, experts, demos; Reddit = user reports, help threads, discussion).
 
+**Always search in English.** Write every query (X, Reddit, Google, web search) in English, the
+default language of the global web, even when the user writes in another language: translate
+their terms first (e.g. "stato" → "status", "test su hardware" → "hardware test"). Only the
+report follows the user's language (§4).
+
 Pick settings by intent:
 
 | Intent | X | Reddit |
@@ -84,7 +94,7 @@ Pick settings by intent:
 | Techniques / tips | `f=top`, `min_faves:50 filter:links` | `sort=top&t=year` |
 | Bug / fix / help | no `min_faves`, `f=live` | `sort=relevance&t=year` + Google complement |
 
-Drop `lang:en` if the topic has a non-English community. Results come from the user's
+Drop `lang:en` if the topic has a non-English community (the query itself stays in English). Results come from the user's
 personalized, logged-in session: say so in Coverage.
 
 **Dedup and stopping.** Keep one seen-URL list across all queries (Reddit links normalized to
@@ -234,6 +244,8 @@ Capture per thread: subreddit, title, date, score, comment count, post gist, bes
 (answers, workarounds, confirmations), links, thread URL. Crossposts: read the original (`url`).
 
 ## 4. Report (in chat, in the user's language)
+
+First close the Playwright tab group (see Setup) and confirm `browser_tabs` `list` is empty.
 
 Concise, bullets/tables. Tag every source `[X]`, `[r/<sub>]` or `[web]`.
 
