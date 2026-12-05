@@ -1,6 +1,6 @@
 {
   "name": "social-research",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Complete research across the web, X (Twitter) and Reddit (read from your own logged-in Chrome via the Playwright MCP extension), ending with a recap document that cites every source.",
   "author": { "name": "Niccolò Fanton" },
   "homepage": "https://github.com/niccolofanton/social-research",

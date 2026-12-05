@@ -107,6 +107,8 @@ tell me which user is logged in"*. It should answer right away, without a dialog
 | A `.playwright-mcp/` folder appears in your project | Playwright writes page snapshots there on every navigation. Safe to delete; add it to `.gitignore`. |
 | You think the token leaked | Click **regenerate** on the connect page, update the `env`, restart Chrome and the server. |
 | Chrome jumps to the front / switches desktop | Normal once per connection unless you use background mode. See below. |
+| "Extension did not connect within 30s" | Chrome is closed on the profile named in the error, the extension is off there, or another Claude session's `playwright-mcp --extension` is holding it. Fix that, then ask Claude to try again. |
+| The "Playwright · …" tab group stays open after the run | A tab opened before a dropped connection is no longer visible to the server, so the skill can't close it. Right-click the group → **Close group**. |
 | The connection drops mid-run | The extension disconnects when its last controlled tab closes, or when a page embeds a frame from another extension (Chrome detaches the debugger). Extensions that inject into X/Reddit or also use the debugger API (e.g. other browser-automation extensions) can interfere: try a profile with fewer extensions. |
 
 ### Running in the background (keep Chrome on its own desktop)
