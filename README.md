@@ -1,16 +1,21 @@
 # social-research
 
-A [Claude Code](https://claude.com/claude-code) skill that researches **X (Twitter)** and **Reddit**
-by reading **your own logged-in Chrome** through the
-[Playwright MCP](https://github.com/microsoft/playwright-mcp) browser extension. It returns a
-concise, sourced synthesis: TL;DR, techniques, gotchas, resources, people/communities, coverage.
+A [Claude Code](https://claude.com/claude-code) skill for **complete research** on a technology,
+release, technique, project or bug. It searches three channels:
+
+- **Web:** official docs, changelogs, GitHub releases and issues, articles, Hacker News, Stack Overflow
+  (Claude's WebSearch/WebFetch and the `gh` CLI).
+- **X (Twitter)** and **Reddit**, read from **your own logged-in Chrome** through the
+  [Playwright MCP](https://github.com/microsoft/playwright-mcp) browser extension.
+
+It ends with a **recap document** (`./research/<date>-<slug>.md`) where every claim cites numbered
+sources: TL;DR, facts, techniques, gotchas, resources, people/communities, disagreements, coverage.
 
 - **Read-only by design:** no likes, votes, posts, replies, follows or logins. Browser JS is limited to reading the DOM.
 - **Small scale, human pace:** ~6 results pages and ~10 threads per platform per request, one tab, waits between pages.
 - **Stops on friction:** CAPTCHAs, rate limits and login walls are reported, never bypassed.
-- **Tested extractors (Nov 2026):** X search, old.reddit.com feeds, search, subreddit search and threads, plus a Google `site:reddit.com` complement. Claude's built-in WebSearch can't see Reddit.
-- **Tidy:** it works only in its own Chrome tab group ("Playwright · <client>") and closes every tab in it when done.
-- **One channel among others:** it's meant to run alongside normal web research, not replace it.
+- **Tested extractors (Nov–Dec 2026):** X search (new Dec 2026 markup), old.reddit.com feeds, search, subreddit search and threads, plus a Google `site:reddit.com` complement. Claude's built-in WebSearch can't see Reddit.
+- **Tidy:** it works only in its own Chrome tab group ("Playwright · <client>") and, at the end of every run, closes every tab in it so the group disappears, also after errors.
 
 ## Requirements
 
@@ -185,6 +190,7 @@ Ask naturally, or call it explicitly:
 
 ```
 /social-research what are people saying about <project> on X and Reddit?
+/social-research complete research on <release>: docs, issues and community reports
 search Reddit for workarounds to <bug>
 check r/<subreddit> for the latest compatibility reports
 ```
@@ -192,8 +198,8 @@ check r/<subreddit> for the latest compatibility reports
 To make Claude use it automatically for research, add something like this to your `~/.claude/CLAUDE.md`:
 
 ```markdown
-When I ask for research, always do normal web research first, and also use the `social-research`
-skill when community experience, opinions, bugs or workarounds matter. Cite every source.
+When I ask for research, use the `social-research` skill: it covers the web, X and Reddit and
+writes a recap document that cites every source.
 ```
 
 ## Notes
